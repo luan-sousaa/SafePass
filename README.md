@@ -173,17 +173,21 @@ A interface do SAFEpass segue uma proposta visual profissional, limpa e objetiva
 
 | Elemento | Cor |
 |---|---|
-| Azul principal | `#3f6886` |
-| Azul claro | `#d6e8f6` |
-| Ações e botões | `#e92423` |
+| Azul principal (textos, botões e marca) | `#3f6886` |
+| Azul claro (fundos e destaques) | `#d6e8f6` |
+| Vermelho (erros e alertas) | `#e92423` / suave `#eb9180` |
+| Verde (sucesso) | `#2f9e5c` / suave `#d1f0e3` |
+| Amarelo (atenção e revisão) | `#f59f0c` / suave `#fff5b2` |
+
+São as cores do Código de Cores da marca. A logo é a imagem oficial (`src/assets/safepass-logo.png`).
 
 ### Tipografia
 
 O projeto utiliza:
 
-- **Nunito Sans** — textos e elementos da interface;
+- **Inter** — textos e elementos da interface;
 - **Yanone Kaffeesatz** — títulos;
-- **Days One** — logo.
+- **Days One** — logo (já aplicada na imagem oficial).
 
 O layout utiliza componentes padronizados, ícones lineares, bordas discretas e hierarquia visual consistente.
 

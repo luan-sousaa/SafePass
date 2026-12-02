@@ -64,7 +64,7 @@ function MedicamentoForm({ med, onSalvo }: { med?: MedicamentoSalvo; onSalvo: ()
           <input required type="time" className={inputClass} value={form.primeira} onChange={set('primeira')} />
         </label>
       </div>
-      {erro && <p className="text-xs" style={{ color: '#b91c1c' }}>{erro}</p>}
+      {erro && <p className="text-xs" style={{ color: 'var(--danger)' }}>{erro}</p>}
       <button type="submit" className="w-full py-3 rounded-xl text-sm font-semibold text-white bg-[var(--primary)] hover:opacity-90">
         {med ? 'Salvar alterações' : 'Salvar medicamento'}
       </button>

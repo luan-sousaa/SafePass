@@ -106,7 +106,7 @@ export default function ChatScreen() {
             </div>
             <span
               className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2"
-              style={{ background: '#22c55e', borderColor: 'var(--card)' }}
+              style={{ background: 'var(--success)', borderColor: 'var(--card)' }}
             />
           </div>
           <div className="flex-1 min-w-0">
@@ -249,7 +249,7 @@ export default function ChatScreen() {
               className="flex-1 bg-transparent text-sm outline-none"
               style={{ color: 'var(--foreground)' }}
               disabled={isTyping}
-              onFocus={e => { (e.target.parentElement as HTMLElement).style.borderColor = 'var(--primary)'; (e.target.parentElement as HTMLElement).style.boxShadow = '0 0 0 3px rgba(13,148,136,0.1)'; }}
+              onFocus={e => { (e.target.parentElement as HTMLElement).style.borderColor = 'var(--primary)'; (e.target.parentElement as HTMLElement).style.boxShadow = '0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent)'; }}
               onBlur={e => { (e.target.parentElement as HTMLElement).style.borderColor = 'var(--border)'; (e.target.parentElement as HTMLElement).style.boxShadow = 'none'; }}
             />
             <button
