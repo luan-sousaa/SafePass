@@ -213,7 +213,7 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
     return (
       <div className="max-w-md mx-auto animate-slide-up">
         <div className="rounded-lg p-8 text-center space-y-6" style={cardStyle}>
-          <div className="w-12 h-12 rounded-md flex items-center justify-center mx-auto" style={{ background: '#fef2f2', color: '#b91c1c' }}>
+          <div className="w-12 h-12 rounded-md flex items-center justify-center mx-auto" style={{ background: 'color-mix(in srgb, var(--danger) 10%, white)', color: 'var(--danger)' }}>
             <Icon name="alert" className="w-5 h-5" />
           </div>
           <div>
@@ -271,8 +271,8 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
               aria-label={`Medicamento ${index + 1}`}
               className="rounded-lg p-4 space-y-4"
               style={{
-                border: item.precisa_revisar ? '1.5px solid #f59e0b' : '1px solid var(--border)',
-                boxShadow: item.precisa_revisar ? '0 0 0 3px rgba(245,158,11,0.12)' : 'none',
+                border: item.precisa_revisar ? '1.5px solid var(--warning)' : '1px solid var(--border)',
+                boxShadow: item.precisa_revisar ? '0 0 0 3px color-mix(in srgb, var(--warning) 15%, transparent)' : 'none',
               }}
             >
               <div className="flex items-center justify-between">
@@ -290,7 +290,7 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
                   </button>
                 )}
               </div>
-              {item.precisa_revisar && <p className="text-xs -mt-2" style={{ color: '#b45309' }}>Confira este medicamento com a foto</p>}
+              {item.precisa_revisar && <p className="text-xs -mt-2" style={{ color: 'var(--foreground)' }}>Confira este medicamento com a foto</p>}
 
               {itemFields.map(field => (
                 <Field key={field.key} label={field.label}>
@@ -463,8 +463,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Banner({ tone, title, text }: { tone: 'ok' | 'warn'; title: string; text: string }) {
   const c = tone === 'ok'
-    ? { bg: '#f0fdf4', border: '#86efac', title: '#166534', text: '#15803d', icon: 'check' as const }
-    : { bg: '#fffbeb', border: '#fbbf24', title: '#92400e', text: '#b45309', icon: 'alert' as const };
+    ? { bg: 'var(--success-soft)', border: 'var(--success)', title: 'var(--success)', text: 'var(--foreground)', icon: 'check' as const }
+    : { bg: 'var(--warning-soft)', border: 'var(--warning)', title: 'var(--foreground)', text: 'var(--foreground)', icon: 'alert' as const };
   return (
     <div className="flex items-start gap-3 p-4 rounded-lg" style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.title }}>
       <Icon name={c.icon} className="w-5 h-5 shrink-0" />

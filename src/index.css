@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Yanone+Kaffeesatz:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @theme inline {
@@ -23,15 +23,16 @@
 }
 
 :root {
-  /* Identidade visual inspirada no SAFEpass-source, sem alterar a lógica do app. */
+  /* Paleta oficial (Código de Cores do SAFEpass): #3f6886 #d6e8f6 #e92423 #eb9180
+     #2f9e5c #d1f0e3 #f59f0c #fff5b2. O resto são brancos e cinzas neutros. */
   --background: #f4f7f5;
-  --foreground: #1e344a;
+  --foreground: #3f6886;
   --card: #ffffff;
-  --card-foreground: #1e344a;
+  --card-foreground: #3f6886;
   --primary: #3f6886;
   --primary-foreground: #ffffff;
   --secondary: #edf4ef;
-  --secondary-foreground: #263d54;
+  --secondary-foreground: #3f6886;
   --muted: #f3f7f4;
   --muted-foreground: #788490;
   --accent: #d6e8f6;
@@ -39,10 +40,15 @@
   --border: #e1eae6;
   --ring: #3f6886;
   --brand: #3f6886;
-  --brand-dark: #263d54;
+  --brand-dark: #3f6886;
   --nav-active: #edf4ef;
   --app-surface: #f4f7f5;
-  --danger: #c65d4b;
+  --danger: #e92423;
+  --danger-soft: #eb9180;
+  --success: #2f9e5c;
+  --success-soft: #d1f0e3;
+  --warning: #f59f0c;
+  --warning-soft: #fff5b2;
   --shadow-app: 0 12px 40px rgba(63, 104, 134, 0.06);
   --shadow-card: 0 12px 32px rgba(63, 104, 134, 0.045);
   --radius: 14px;
@@ -98,8 +104,8 @@ select:focus-visible {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Sora', 'Inter', sans-serif;
-  letter-spacing: -0.035em;
+  font-family: 'Yanone Kaffeesatz', 'Inter', sans-serif;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -150,7 +156,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .app-main button { transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .app-main button:active { transform: scale(.99); }
-::selection { background: #d6e8f6; color: #1e344a; }
+::selection { background: var(--accent); color: var(--foreground); }
 @media (prefers-reduced-motion: no-preference) {
   .app-main > * { animation: safepass-enter .3s ease both; }
   @keyframes safepass-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
