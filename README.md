@@ -313,6 +313,11 @@ Ficam em `agente/agents/.env` (modelo em `agente/.env.example`). Nunca commite o
 | `GOOGLE_API_KEYS` | não | — | Várias chaves separadas por vírgula, usadas em revezamento (no lugar da anterior) |
 | `GEMINI_MODEL` | não | `gemini-flash-latest` | Modelo usado na extração e no agente |
 | `GEMINI_TEMPERATURE` | não | `0.1` | Temperatura da geração |
+| `GEMINI_RETRY_ATTEMPTS` | não | `3` | Tentativas do SDK em erro transitório da Gemini (ex.: 503) |
+| `GEMINI_RETRY_INITIAL_DELAY` | não | `1` | Espera inicial entre tentativas, em segundos |
+| `GEMINI_RETRY_MAX_DELAY` | não | `8` | Espera máxima entre tentativas, em segundos |
+| `GEMINI_EXTRACTION_TIMEOUT_MS` | não | `10000` | Tempo limite de cada tentativa da leitura da receita, em ms |
+| `GEMINI_EXTRACTION_ATTEMPTS` | não | `2` | Tentativas da leitura da receita antes de cair no Tesseract |
 | `PRESCRIPTION_CONFIDENCE_THRESHOLD` | não | `0.9` | Abaixo disso a leitura vai para revisão manual |
 | `TESSERACT_LANG` | não | `por` | Idioma do OCR de fallback |
 | `TESSERACT_CMD` | só no Windows, se o Tesseract não estiver no PATH | — | Caminho do `tesseract.exe` |
