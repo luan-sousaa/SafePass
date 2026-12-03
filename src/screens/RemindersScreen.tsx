@@ -1,15 +1,20 @@
+import { useState } from 'react';
 import Icon from '../components/Icon';
 import { AtivarNotificacoes } from '../components/Alertas';
 import { chaveDoLembrete, useLembretesLigados } from '../services/alertas';
 import { useLembretes } from '../services/prescriptions';
 import { dataBR, useDependentes } from '../services/saude';
+import { MedicamentoForm } from './MedicationsScreen';
 
 export default function RemindersScreen() {
   // O liga/desliga é o mesmo que o agendador dos avisos lê.
   const [ligados, alternar] = useLembretesLigados();
+  // Lembrete nasce de um medicamento: "+ Novo lembrete" cadastra o medicamento com o horário da 1ª dose.
+  const [novo, setNovo] = useState(false);
+  const [versao, setVersao] = useState(0);
   const nomes = new Map(useDependentes().map(d => [d.id, d.nome]));
 
-  const items = useLembretes().map(l => ({
+  const items = useLembretes(versao).map(l => ({
     key: chaveDoLembrete(l),
     time: l.horario ?? (l.data ? dataBR(l.data) : ''),
     label: `${l.medicamento} ${l.dose}`.trim(),
@@ -25,12 +30,15 @@ export default function RemindersScreen() {
       <div className="flex items-center justify-between">
         <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{items.filter(r => r.active).length} lembretes ativos</p>
         <button
+          onClick={() => setNovo(v => !v)}
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
           style={{ background: 'var(--primary)' }}
         >
-          + Novo lembrete
+          {novo ? 'Cancelar' : '+ Novo lembrete'}
         </button>
       </div>
+
+      {novo && <MedicamentoForm onSalvo={() => { setNovo(false); setVersao(v => v + 1); }} />}
 
       <AtivarNotificacoes />
 

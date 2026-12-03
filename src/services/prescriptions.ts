@@ -119,4 +119,4 @@ export function useList<T>(path: string, versao = 0): T[] {
 /** Receitas salvas, mais recente primeiro. */
 export const useReceitas = () => useList<Receita>('/api/prescriptions');
 export const useMedicamentos = (versao = 0) => useList<MedicamentoSalvo>('/api/medications', versao);
-export const useLembretes = () => useList<Lembrete>('/api/reminders');
+export const useLembretes = (versao = 0) => useList<Lembrete>('/api/reminders', versao);

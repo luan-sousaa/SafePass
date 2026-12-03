@@ -11,7 +11,7 @@ function status(med: MedicamentoSalvo) {
 }
 
 /** Cadastro do medicamento manual; com `med`, edita o existente. */
-function MedicamentoForm({ med, onSalvo }: { med?: MedicamentoSalvo; onSalvo: () => void }) {
+export function MedicamentoForm({ med, onSalvo }: { med?: MedicamentoSalvo; onSalvo: () => void }) {
   const [form, setForm] = useState({
     medicamento: med?.medicamento ?? '',
     dose: med?.dose ?? '',
