@@ -2,7 +2,7 @@
 
 import json
 import sqlite3
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -152,3 +152,29 @@ def test_conditional_and_weekly_posology_do_not_remind_fr12():
 
     assert len(ana.get("/api/medications").json()) == 2
     assert _lembretes(ana) == []
+
+
+def test_taken_time_is_recorded_and_updated_ac8(db):
+    receita = _receita(ana, primeira_dose="15:00").json()
+    ref = f"r{receita['id']}-0"
+
+    def tomada_as():
+        return {l["horario"]: l["tomada_as"] for l in ana.get("/api/reminders").json()}
+
+    corpo = {"ref": ref, "data": _dia(), "horario": "15:00"}
+    assert ana.post("/api/doses", json={**corpo, "tomada_as": "15:20"}).status_code == 201
+    assert tomada_as() == {"15:00": "15:20", "23:00": None, "07:00": None}
+
+    ana.post("/api/doses", json={**corpo, "tomada_as": "15:40"})
+    assert tomada_as()["15:00"] == "15:40"
+    assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM dose_tomada").fetchone() == (1,)
+
+    _dose(ana, "POST", ref, "23:00")
+    assert tomada_as()["23:00"] == datetime.now().strftime("%H:%M")
+
+
+@pytest.mark.parametrize("hora", ["25:00", "8h", ""])
+def test_invalid_taken_time_is_422_ec5(hora):
+    receita = _receita(ana).json()
+    resposta = ana.post("/api/doses", json={"ref": f"r{receita['id']}-0", "data": _dia(), "horario": "08:00", "tomada_as": hora})
+    assert resposta.status_code == 422

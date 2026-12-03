@@ -47,6 +47,7 @@ class LembreteOut(BaseModel):
     dependente_id: Optional[int]
     ref: Optional[str]  # nulo em vacina
     tomada: bool  # a dose de hoje neste horário já foi registrada
+    tomada_as: Optional[str]  # "HH:MM" em que a pessoa disse ter tomado; nulo se não tomada
     ultimo_dia: bool  # hoje é o último dia do tratamento
 
 
@@ -80,6 +81,10 @@ class DoseIn(BaseModel):
     ref: str
     data: date  # dia do horário avisado, não o de agora (EC-4)
     horario: Hora
+
+
+class DoseTomadaIn(DoseIn):
+    tomada_as: Optional[Hora] = None  # hora real informada; sem ela, a do registro (FR-13)
 
 
 class VacinaIn(BaseModel):
@@ -143,15 +148,16 @@ def _ultimo_dia(m: dict) -> bool:
     return m["duracao_dias"] is not None and date.today() == date.fromisoformat(m["inicio"]) + timedelta(days=m["duracao_dias"] - 1)
 
 
-def lembretes(medicamentos: list[dict], vacinas_pendentes: list[dict], tomadas: set[tuple[str, str]]) -> list[dict]:
+def lembretes(medicamentos: list[dict], vacinas_pendentes: list[dict], tomadas: dict[tuple[str, str], str]) -> list[dict]:
     """Doses de hoje dos medicamentos ativos + próxima dose das vacinas (specs medicamentos-vacinas FR-5 e
-    notificacoes-medicamentos FR-7). `tomadas`: (ref, horario) registrados hoje."""
+    notificacoes-medicamentos FR-7 e FR-13). `tomadas`: {(ref, horario): "HH:MM"} registrados hoje."""
     return [
-        {"tipo": "medicamento", **m, "horario": h, "data": None, "tomada": (m["ref"], h) in tomadas, "ultimo_dia": _ultimo_dia(m)}
+        {"tipo": "medicamento", **m, "horario": h, "data": None, "tomada": (m["ref"], h) in tomadas,
+         "tomada_as": tomadas.get((m["ref"], h)), "ultimo_dia": _ultimo_dia(m)}
         for m in medicamentos if m["ativo"] for h in m["horarios"]
     ] + [
         {"tipo": "vacina", "medicamento": v["nome"], "dose": v["dose"], "periodo": "", "horario": None,
-         "data": v["proxima_dose"], "dependente_id": v["dependente_id"], "ref": None, "tomada": False, "ultimo_dia": False}
+         "data": v["proxima_dose"], "dependente_id": v["dependente_id"], "ref": None, "tomada": False, "tomada_as": None, "ultimo_dia": False}
         for v in sorted(vacinas_pendentes, key=lambda v: v["proxima_dose"])
     ]
 
@@ -207,9 +213,9 @@ def _exigir_ref(usuario_id: str, ref: str) -> None:
 
 
 @router.post("/doses", status_code=201)
-def take_dose(dose: DoseIn, usuario_id: UsuarioAtual) -> None:
+def take_dose(dose: DoseTomadaIn, usuario_id: UsuarioAtual) -> None:
     _exigir_ref(usuario_id, dose.ref)
-    saude_store.registrar_dose(usuario_id, dose.ref, dose.data.isoformat(), dose.horario)
+    saude_store.registrar_dose(usuario_id, dose.ref, dose.data.isoformat(), dose.horario, dose.tomada_as)
 
 
 @router.delete("/doses", status_code=204)

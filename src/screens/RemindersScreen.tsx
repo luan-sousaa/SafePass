@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from '../components/Icon';
 import { AtivarNotificacoes } from '../components/Alertas';
+import DoseDeHoje from '../components/DoseDeHoje';
 import { chaveDoLembrete, useLembretesLigados } from '../services/alertas';
 import { useLembretes } from '../services/prescriptions';
 import { dataBR, useDependentes } from '../services/saude';
@@ -15,6 +16,7 @@ export default function RemindersScreen() {
   const nomes = new Map(useDependentes().map(d => [d.id, d.nome]));
 
   const items = useLembretes(versao).map(l => ({
+    lembrete: l,
     key: chaveDoLembrete(l),
     time: l.horario ?? (l.data ? dataBR(l.data) : ''),
     label: `${l.medicamento} ${l.dose}`.trim(),
@@ -64,6 +66,11 @@ export default function RemindersScreen() {
                 </span>
                 <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>{r.days}</span>
               </div>
+              {r.lembrete.tipo === 'medicamento' && (
+                <div className="mt-2">
+                  <DoseDeHoje lembrete={r.lembrete} onMudou={() => setVersao(v => v + 1)} />
+                </div>
+              )}
             </div>
             <div className="text-center shrink-0">
               <p className="text-base font-semibold" style={{ color: 'var(--brand-dark)' }}>{r.time}</p>
