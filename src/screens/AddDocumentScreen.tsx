@@ -3,6 +3,7 @@ import type { Screen } from '../types';
 import Icon, { type IconName } from '../components/Icon';
 import { extractPrescription, savePrescription, type Medicamento } from '../services/prescriptions';
 import { enviarDocumento, tiposDocumento, useDependentes, type TipoDocumento } from '../services/documentos';
+import { hojeISO } from '../services/saude';
 
 type Step = 'choose' | 'analyzing' | 'review' | 'error' | 'manual' | 'other';
 
@@ -42,7 +43,7 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
   const [rawText, setRawText] = useState<string | null>(null);
   const [documentoOcrId, setDocumentoOcrId] = useState<number | null>(null);
   const [items, setItems] = useState<Item[]>(() => [novoItem()]);
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(hojeISO);
   const [medico, setMedico] = useState('');
   const [dono, setDono] = useState('');
   const dependentes = useDependentes();
@@ -75,7 +76,7 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
       } else {
         setItems(result.medicamentos.map(novoItem));
         setMedico(result.medico ?? '');
-        setDate(result.data_receita ?? '');
+        setDate(result.data_receita ?? hojeISO());
         setNeedsReview(result.precisa_revisar);
         setStep('review');
       }
@@ -96,7 +97,7 @@ export default function AddDocumentScreen({ navigate }: { navigate: (s: Screen) 
     setNeedsReview(false);
     setItems([novoItem()]);
     setMedico('');
-    setDate('');
+    setDate(hojeISO());
     setDono('');
     setStep('choose');
   };
@@ -385,7 +386,7 @@ function OtherDocumentForm({ navigate, onBack }: { navigate: (s: Screen) => void
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [tipo, setTipo] = useState<TipoDocumento>('exame');
   const [titulo, setTitulo] = useState('');
-  const [data, setData] = useState('');
+  const [data, setData] = useState(hojeISO);
   const [dono, setDono] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
