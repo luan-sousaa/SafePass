@@ -1,3 +1,9 @@
+# Carrega agente/agents/.env antes de qualquer import que leia variável de ambiente
+# (config.gemini_config lê GEMINI_MODEL na importação).
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from datetime import date
 from typing import Annotated, Optional
 
