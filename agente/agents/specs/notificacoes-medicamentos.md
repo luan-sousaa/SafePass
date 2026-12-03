@@ -43,6 +43,12 @@ em 02/11. Aviso com o app fechado (service worker + push) fica fora.
 - **FR-10**: No `ultimo_dia`, o aviso MUST dizer "Seu tratamento termina hoje".
 - **FR-11**: A tela de medicamentos MUST permitir encerrar e reabrir também o medicamento
   da receita (FR-4).
+- **FR-13**: `POST /api/doses` MAY trazer `tomada_as` (`HH:MM`, hora local em que a pessoa
+  diz ter tomado); sem ele, vale a hora do registro. Registrar de novo a mesma dose MUST
+  atualizar `tomada_as`, sem duplicar. Cada lembrete de medicamento MUST trazer
+  `tomada_as` (`HH:MM`; nulo se não tomada).
+- **FR-14**: A tela de Lembretes MUST mostrar, em cada dose de hoje, "Tomada às HH:MM" ou
+  o botão "Tomei" com a hora editável (padrão: agora), e permitir desfazer.
 - **FR-12**: Posologia condicional ("se necessário") ou sem frequência diária ("1x por
   semana") MUST NOT avisar; aparece só na lista (regra atual mantida).
 
@@ -63,8 +69,8 @@ POST   /api/prescriptions   medicamentos[]: {..., "inicio"?, "primeira_dose"?}
 PATCH  /api/prescriptions/{id}/medicamentos/{indice}   {"encerrado_em": "AAAA-MM-DD" | null}
 POST   /api/medications     {..., "primeira_dose"?}    PATCH idem
 GET    /api/medications     [{..., "ref", "primeira_dose"}]
-GET    /api/reminders       [{..., "ref", "tomada", "ultimo_dia"}]   (vacina: ref null, tomada false, ultimo_dia false)
-POST   /api/doses           {"ref", "data", "horario"} → 201
+GET    /api/reminders       [{..., "ref", "tomada", "tomada_as", "ultimo_dia"}]   (vacina: ref null, tomada false, ultimo_dia false)
+POST   /api/doses           {"ref", "data", "horario", "tomada_as"?} → 201
 DELETE /api/doses           {"ref", "data", "horario"} → 204
 ```
 
@@ -84,6 +90,10 @@ DELETE /api/doses           {"ref", "data", "horario"} → 204
   `ultimo_dia=true`; em uso contínuo, `false`.
 - **AC-6** (FR-4, FR-6): `ref` ou receita de outro usuário → 404.
 - **AC-7** (FR-3): Medicamento manual com `primeira_dose` 21:00 e "12/12h" → 21:00 e 09:00.
+- **AC-8** (FR-13): Dada a dose das 15:00 registrada com `tomada_as` 15:20, então o lembrete
+  das 15:00 vem `tomada_as` "15:20"; registrada de novo com 15:40, vem "15:40" e continua
+  uma linha só; sem `tomada_as`, vem a hora do registro; dose não tomada vem `null`.
+- **EC-5** (FR-13): `tomada_as` fora do formato `HH:MM` → 422.
 
 ## Casos de borda
 
@@ -97,4 +107,4 @@ DELETE /api/doses           {"ref", "data", "horario"} → 204
 ## Fora do escopo
 
 - Aviso com o app fechado (service worker + push).
-- Histórico/relatório de adesão na tela (os dados ficam em `dose_tomada`).
+- Histórico/relatório de adesão de dias anteriores na tela (os dados ficam em `dose_tomada`).

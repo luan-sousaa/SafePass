@@ -44,7 +44,9 @@ export function setEncerrado(med: MedicamentoSalvo, encerrado_em: string | null)
 }
 
 /** Marca a dose como tomada. `data` é o dia do horário avisado, não o de agora (EC-4). */
-export const registrarDose = (dose: { ref: string; data: string; horario: string }) => request<unknown>('/api/doses', json('POST', dose));
+type Dose = { ref: string; data: string; horario: string };
+export const registrarDose = (dose: Dose & { tomada_as?: string }) => request<unknown>('/api/doses', json('POST', dose));
+export const desfazerDose = (dose: Dose) => request<unknown>('/api/doses', json('DELETE', dose));
 
 export const createVaccine = (v: VacinaIn) => request<Vacina>('/api/vacinas', json('POST', v));
 export const updateVaccine = (id: number, campos: Partial<VacinaIn>) => request<Vacina>(`/api/vacinas/${id}`, json('PATCH', campos));

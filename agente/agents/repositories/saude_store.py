@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from repositories.database import agora, atualizar, connect
@@ -84,11 +85,13 @@ def apagar_vacina(usuario_id: str, vacina_id: int) -> bool:
 
 # Doses tomadas (spec notificacoes-medicamentos, FR-6). `ref` já foi conferido pela API.
 
-def registrar_dose(usuario_id: str, ref: str, data: str, horario: str) -> None:
+def registrar_dose(usuario_id: str, ref: str, data: str, horario: str, tomada_as: Optional[str] = None) -> None:
+    """`tomada_as`: "HH:MM" local informado pela pessoa; sem ele, a hora de agora. Registrar de novo atualiza."""
     with connect() as conn:
         conn.execute(
-            "INSERT OR IGNORE INTO dose_tomada (usuario_id, ref, data, horario, tomada_em) VALUES (?, ?, ?, ?, ?)",
-            (usuario_id, ref, data, horario, agora()),
+            "INSERT INTO dose_tomada (usuario_id, ref, data, horario, tomada_em) VALUES (?, ?, ?, ?, ?)"
+            " ON CONFLICT (usuario_id, ref, data, horario) DO UPDATE SET tomada_em = excluded.tomada_em",
+            (usuario_id, ref, data, horario, tomada_as or datetime.now().strftime("%H:%M")),
         )
 
 
@@ -97,8 +100,13 @@ def desfazer_dose(usuario_id: str, ref: str, data: str, horario: str) -> None:
         conn.execute("DELETE FROM dose_tomada WHERE usuario_id = ? AND ref = ? AND data = ? AND horario = ?", (usuario_id, ref, data, horario))
 
 
-def doses_tomadas(usuario_id: str, data: str) -> set[tuple[str, str]]:
-    """(ref, horario) das doses registradas no dia."""
+def _hora_local(tomada_em: str) -> str:
+    # Registros antigos guardavam o instante em ISO UTC; os novos, "HH:MM" local.
+    return tomada_em if len(tomada_em) == 5 else datetime.fromisoformat(tomada_em).astimezone().strftime("%H:%M")
+
+
+def doses_tomadas(usuario_id: str, data: str) -> dict[tuple[str, str], str]:
+    """{(ref, horario): "HH:MM" em que a pessoa tomou} das doses registradas no dia."""
     with connect() as conn:
-        rows = conn.execute("SELECT ref, horario FROM dose_tomada WHERE usuario_id = ? AND data = ?", (usuario_id, data)).fetchall()
-    return {(row["ref"], row["horario"]) for row in rows}
+        rows = conn.execute("SELECT ref, horario, tomada_em FROM dose_tomada WHERE usuario_id = ? AND data = ?", (usuario_id, data)).fetchall()
+    return {(row["ref"], row["horario"]): _hora_local(row["tomada_em"]) for row in rows}

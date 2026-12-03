@@ -57,6 +57,7 @@ export type Lembrete = {
   dependente_id: number | null;
   ref: string | null; // null em vacina
   tomada: boolean; // dose de hoje neste horário já registrada
+  tomada_as: string | null; // "HH:MM" em que a pessoa disse ter tomado
   ultimo_dia: boolean; // hoje é o último dia do tratamento
 };
 
